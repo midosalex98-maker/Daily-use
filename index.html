@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Personal Savings Vault</title>
+<style>
+:root{--accent:#2563eb;--accent2:#0f766e;--bg:#f4f7fb;--panel:#fff;--text:#172033;--muted:#64748b;--border:#e2e8f0;--danger:#dc2626;--shadow:0 10px 30px rgba(15,23,42,.08)}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit} button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:650}
+.btn{background:var(--accent);color:#fff}.btn.secondary{background:#eef2f7;color:var(--text)}.btn.danger{background:#fee2e2;color:#991b1b}.btn.small{padding:7px 10px;font-size:12px}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#101827;color:#dbe5f3;padding:20px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 8px}.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.brand h2{font-size:16px;margin:0}.brand small{color:#91a4bf}
+.nav{display:grid;gap:5px}.nav button{background:transparent;color:#c5d1e1;text-align:left;padding:12px 13px}.nav button.active,.nav button:hover{background:#202b3e;color:#fff}
+.side-bottom{margin-top:auto;font-size:11px;color:#8391a8;padding:8px}.main{min-width:0}.top{padding:18px 26px;background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:15px;align-items:center}.top h1{font-size:21px;margin:0}.top .sub{font-size:12px;color:var(--muted);margin-top:3px}.profile-select{display:flex;gap:8px;align-items:center}.content{padding:24px;max-width:1600px;margin:auto}.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:14px;margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.card .label{font-size:12px;color:var(--muted)}.card .value{font-size:24px;font-weight:800;margin-top:8px}.card .hint{font-size:11px;color:var(--muted);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.panel h3{margin:0 0 14px;font-size:15px}.panel-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;background:#f8fafc}th,td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}tr:hover td{background:#fcfdff}.scroll{overflow:auto}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.form-grid.wide{grid-template-columns:repeat(3,1fr)}label{display:grid;gap:5px;font-size:12px;color:var(--muted)}input,select,textarea{border:1px solid var(--border);background:#fff;border-radius:9px;padding:9px;color:var(--text);width:100%}textarea{min-height:75px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}.empty{padding:24px;color:var(--muted);text-align:center}
+.badge{font-size:11px;padding:4px 8px;border-radius:999px;background:#e8f0ff;color:#1d4ed8;white-space:nowrap}.badge.old{background:#dcfce7;color:#166534}.badge.new{background:#f1f5f9;color:#475569}
+.chart-row{display:flex;gap:18px;align-items:center}.donut{width:190px;height:190px;border-radius:50%;flex:none;background:#e2e8f0;position:relative}.donut:after{content:"";position:absolute;inset:43px;background:#fff;border-radius:50%}.legend{display:grid;gap:8px;flex:1}.legend div{display:flex;justify-content:space-between;gap:10px;font-size:12px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px}
+.bar-chart{height:260px;display:flex;gap:12px;align-items:flex-end;padding:15px 8px 28px;border-bottom:1px solid var(--border);overflow-x:auto}.bar-col{min-width:44px;display:flex;height:100%;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}.bar{width:28px;border-radius:7px 7px 2px 2px;background:var(--accent);min-height:2px}.bar-label{font-size:10px;color:var(--muted);white-space:nowrap}.bar-value{font-size:9px;color:var(--muted)}
+.rate-row{display:grid;grid-template-columns:1.2fr .8fr .9fr .6fr;gap:10px;padding:9px;border-bottom:1px solid var(--border);align-items:center}
+.notice{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:12px;line-height:1.5}.danger-note{background:#fff7ed;color:#9a3412}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-title h2{margin:0;font-size:19px}.kpi-positive{color:#15803d}.right{text-align:right}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.48);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal.show{display:flex}.modal-box{background:#fff;border-radius:16px;max-width:900px;width:min(900px,100%);max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.25)}
+.toast{position:fixed;right:18px;bottom:18px;background:#172033;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);display:none;z-index:30;font-size:13px}.toast.show{display:block}
+.compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.compare-card{border:1px solid var(--border);border-radius:12px;padding:14px}.compare-card b{font-size:18px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.side{display:none}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,1fr)}.rate-row{grid-template-columns:1fr 1fr}.content{padding:14px}.top{padding:14px}.compare-grid{grid-template-columns:1fr}}
+@media print{.side,.top,.actions,.no-print{display:none!important}.app{display:block}.main{display:block}.content{padding:0}.page{display:none!important}.page.active{display:block!important}.panel,.card{box-shadow:none;border:1px solid #ddd}.grid2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(4,1fr)}}
+
+.lock-screen{position:fixed;inset:0;background:linear-gradient(135deg,#101827,#1e293b);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:30px;box-shadow:0 25px 80px rgba(0,0,0,.35);text-align:center}
+.lock-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:18px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:30px}
+.lock-card h2{margin:0 0 8px}.lock-card p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:20px}.lock-card input{margin-bottom:10px}
+.lock-error{min-height:18px;color:#b91c1c;font-size:12px;margin:4px 0 10px}
+</style>
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Savings Vault">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+<div class="lock-screen" id="lockScreen">
+ <div class="lock-card">
+  <div class="lock-icon">🔒</div>
+  <h2 id="lockTitle">Protect Your Savings</h2>
+  <p id="lockText">Create a password to lock this dashboard on this browser and device.</p>
+  <div id="passwordSetupFields">
+   <input type="password" id="newPassword" placeholder="Create password" autocomplete="new-password">
+   <input type="password" id="confirmPassword" placeholder="Confirm password" autocomplete="new-password">
+  </div>
+  <input type="password" id="unlockPassword" placeholder="Enter password" autocomplete="current-password" style="display:none">
+  <div class="lock-error" id="lockError"></div>
+  <button class="btn" style="width:100%" onclick="handlePassword()">Continue</button>
+  <p style="font-size:11px;margin-top:16px">Keep your password safe. It is stored locally and cannot be recovered by the tool.</p>
+ </div>
+</div>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo" id="logoBox">S</div><div><h2 id="brandName">Savings Vault</h2><small id="projectLabel">Personal Finance</small></div></div>
+ <div class="nav">
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="analysis">◔ Analysis</button>
+  <button data-page="reports">▤ Reports</button>
+  <button data-page="settings">⚙ Settings</button>
+ </div>
+ <div class="side-bottom">100% local • No server • No CDN<br>Data remains in this browser/device.</div>
+</aside>
+<main class="main">
+<header class="top"><div><h1 id="topTitle">Personal Savings Dashboard</h1><div class="sub" id="topSub">Live values based on your current rates</div></div>
+<div class="profile-select"><select id="profileSelect"></select><button class="btn small" onclick="addPerson()">+ Person</button></div></header>
+<div class="content">
+
+<section class="page active" id="dashboard">
+ <div class="section-title"><h2>Overview</h2><div class="actions"><button class="btn" onclick="openEntryModal()">+ Add Saving</button><button class="btn secondary" onclick="window.print()">Print / Save PDF</button></div></div>
+ <div class="cards">
+  <div class="card"><div class="label">Current Total</div><div class="value" id="kpiTotal">—</div><div class="hint">Using current rates</div></div>
+  <div class="card"><div class="label">Saved This Month</div><div class="value" id="kpiSavedMonth">—</div><div class="hint">New savings / additions</div></div>
+  <div class="card"><div class="label">Spent This Month</div><div class="value" id="kpiSpentMonth">—</div><div class="hint">Withdrawals / spending</div></div>
+  <div class="card"><div class="label">Assets / Currencies</div><div class="value" id="kpiAssets">0</div><div class="hint">Different asset types</div></div>
+  <div class="card"><div class="label">Estimated Zakat Due</div><div class="value" id="kpiZakat">—</div><div class="hint">Eligible holdings only</div></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3>Monthly Movement — Saved vs Spent</h3><div class="bar-chart" id="monthlyChart"></div><div class="muted" style="font-size:11px;margin-top:8px">Blue = Saved / Added • Orange = Spent / Withdrawn</div></div>
+  <div class="panel"><h3>Asset Distribution</h3><div class="chart-row"><div class="donut" id="donut"></div><div class="legend" id="assetLegend"></div></div></div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Recent Savings</h3><button class="btn small secondary" onclick="openPage('analysis')">View all</button></div><div class="scroll"><table><thead><tr><th>Description</th><th>Date</th><th>Currency / Asset</th><th>Quantity</th><th>Unit</th><th>Current Rate</th><th class="right">Current Value</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="analysis">
+ <div class="section-title"><h2>Savings Analysis</h2><div class="actions"><button class="btn" onclick="openEntryModal()">+ Add Saving</button><button class="btn secondary" onclick="exportCSV()">CSV</button><button class="btn secondary" onclick="exportExcel()">Excel</button></div></div>
+ <div class="panel"><div class="panel-head"><h3>All Savings</h3><span class="muted" id="analysisTotal"></span></div><div class="scroll"><table><thead><tr><th>Description</th><th>Date</th><th>Type</th><th>Asset / Karat</th><th>Unit</th><th>Quantity</th><th>Rate</th><th>Total Value</th><th>Zakat</th><th class="no-print">Actions</th></tr></thead><tbody id="entryRows"></tbody><tfoot><tr><th colspan="7">OVERALL TOTAL</th><th id="tableTotal"></th><th id="tableZakat"></th><th></th></tr></tfoot></table></div></div>
+ <div class="grid2"><div class="panel"><h3>Value by Asset</h3><div id="assetSummary"></div></div><div class="panel"><h3>Zakat Basis</h3><div class="notice">Zakat is calculated at <b id="zakatRateText">2.5%</b> on eligible savings held for at least <b id="zakatDaysText">365 days</b>. You can change these rules in Settings.</div><div style="margin-top:15px" id="zakatBreakdown"></div></div></div>
+</section>
+
+<section class="page" id="reports">
+ <div class="section-title"><h2>Reports & Export</h2></div>
+ <div class="grid2">
+  <div class="panel"><h3>Export Current Person</h3><div class="actions"><button class="btn" onclick="window.print()">PDF / Print</button><button class="btn secondary" onclick="exportCSV()">Export CSV</button><button class="btn secondary" onclick="exportExcel()">Excel-compatible</button><button class="btn secondary" onclick="exportJPEG()">Dashboard JPEG</button></div><p class="muted">PDF uses your browser's built-in “Print → Save as PDF”, so no external PDF library is required.</p></div>
+  <div class="panel"><h3>Backup & Restore</h3><div class="actions"><button class="btn secondary" onclick="exportBackup()">Download Full Backup</button><label class="btn secondary" style="display:inline-flex;color:var(--text);align-items:center">Import Backup<input type="file" accept=".json" hidden onchange="importBackup(event)"></label></div><p class="muted">Backups include profiles, assets, rates, entries, snapshots, and settings.</p></div>
+ </div>
+ <div class="panel"><h3>Import Savings Data</h3><div class="notice">For maximum offline compatibility, import <b>CSV</b> or an Excel file exported as <b>CSV</b>. Expected columns can include: Description, Date, Asset, Quantity, Rate, Unit, Notes, ZakatEligible.</div><div class="actions" style="margin-top:12px"><label class="btn">Import CSV<input type="file" accept=".csv,text/csv" hidden onchange="importCSV(event)"></label><button class="btn secondary" onclick="downloadTemplate()">Download CSV Template</button></div></div>
+</section>
+
+<section class="page" id="settings">
+ <div class="section-title"><h2>Settings</h2><button class="btn" onclick="saveSettings()">Save Settings</button></div>
+ <div class="panel"><h3>Branding & General</h3><div class="form-grid"><label>Tool / Company Name<input id="setName"></label><label>Project / Household Name<input id="setProject"></label><label>Project Number<input id="setNumber"></label><label>Base Currency<select id="setBase"></select></label><label>Accent Color<input type="color" id="setColor"></label><label>Zakat Rate (%)<input type="number" step=".01" id="setZakatRate"></label><label>Minimum Holding Days<input type="number" id="setZakatDays"></label><label>Logo<input type="file" accept="image/*" onchange="loadLogo(event)"></label></div></div>
+ <div class="panel"><div class="panel-head"><h3>Asset Rates</h3><button class="btn small" onclick="addAsset()">+ Add Asset</button></div><div class="notice danger-note">Rates are expressed as <b>base currency value per one unit/gram</b>. Example: if your base currency is EGP, USD rate means EGP per 1 USD and Gold rate means EGP per 1 gram.</div><div id="ratesList" style="margin-top:12px"></div></div>
+ <div class="panel"><h3>Password & Access</h3>
+<div class="notice">To change your password, enter your current password and then choose a new one. The password remains local to this browser/device.</div>
+<div class="form-grid" style="margin-top:12px">
+<label>Current Password<input type="password" id="currentPassword" autocomplete="current-password"></label>
+<label>New Password<input type="password" id="settingsNewPassword" autocomplete="new-password"></label>
+<label>Confirm New Password<input type="password" id="settingsConfirmPassword" autocomplete="new-password"></label>
+<div style="display:flex;align-items:end"><button class="btn" onclick="changePassword()">Change Password</button></div>
+</div>
+</div>
+<div class="panel"><h3>Data & Privacy</h3><div class="notice">This tool is standalone and makes no network requests. Data is stored locally using your browser's Local Storage. For sensitive data, use a trusted personal device and keep encrypted device/browser backups. Local Storage itself is not a substitute for full disk encryption.</div><div class="actions" style="margin-top:12px"><button class="btn danger" onclick="resetAll()">Reset All Local Data</button></div></div>
+</section>
+</div></main></div>
+
+<div class="modal" id="entryModal"><div class="modal-box"><div class="panel-head"><h3 id="entryModalTitle">Add Saving</h3><button class="btn small secondary" onclick="closeModal()">✕</button></div>
+<div class="form-grid wide">
+<label>Description<input id="eDescription" placeholder="e.g. Gold coins / Cash savings"></label>
+<label>Date<input type="date" id="eDate"></label>
+<label>Transaction Type<select id="eType"><option value="save">Saved / Added</option><option value="spent">Spent / Withdrawn</option></select></label>
+<label>Asset<select id="eAsset" onchange="toggleKarat()"></select></label>
+<label id="karatField" style="display:none">Gold Karat<select id="eKarat"><option value="18">18K</option><option value="21">21K</option><option value="24">24K</option></select></label>
+<label>Quantity / Grams<input type="number" step="any" id="eQty"></label>
+<label>Custom Rate <span class="muted">(optional)</span><input type="number" step="any" id="eRate" placeholder="Uses current rate if empty"></label>
+<label>Unit / Label<input id="eUnit" placeholder="USD, gram, etc."></label>
+<label>Zakat Eligible<select id="eZakat"><option value="true">Yes</option><option value="false">No</option></select></label>
+<label style="grid-column:span 2">Notes<textarea id="eNotes"></textarea></label>
+</div><div class="actions" style="margin-top:16px"><button class="btn" onclick="saveEntry()">Save</button><button class="btn secondary" onclick="closeModal()">Cancel</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='personalSavingsVault_v1';
+const defaultData={settings:{name:'Savings Vault',project:'Personal Finance',number:'',base:'EGP',color:'#2563eb',zakatRate:2.5,zakatDays:365,logo:'',passwordHash:''},
+assets:[
+{id:'usd',name:'US Dollar',symbol:'USD',rate:50,unit:'USD'},
+{id:'gbp',name:'British Pound',symbol:'GBP',rate:67,unit:'GBP'},
+{id:'egp',name:'Egyptian Pound',symbol:'EGP',rate:1,unit:'EGP'},
+{id:'gold18',name:'Gold 18K',symbol:'Gold 18K',rate:4200,unit:'gram',goldKarat:'18'},
+{id:'gold21',name:'Gold 21K',symbol:'Gold 21K',rate:5000,unit:'gram',goldKarat:'21'},
+{id:'gold24',name:'Gold 24K',symbol:'Gold 24K',rate:5700,unit:'gram',goldKarat:'24'}
+],
+profiles:[{id:'p1',name:'My Savings',entries:[]}],snapshots:[]};
+
+let data=loadData(), currentProfileId=data.profiles[0]?.id, editingId=null;
+let analysisSort={key:'date',dir:'desc'};
+const $=id=>document.getElementById(id);
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function loadData(){try{return Object.assign(clone(defaultData),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return clone(defaultData)}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function profile(){return data.profiles.find(x=>x.id===currentProfileId)||data.profiles[0]}
+function fmt(v){let n=Number(v)||0;return new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n)+' '+data.settings.base}
+function num(v){return Number(v)||0}
+function asset(id){return data.assets.find(a=>a.id===id)}
+function entryRate(e){return e.rate!==''&&e.rate!==null&&e.rate!==undefined?num(e.rate):num(asset(e.assetId)?.rate)}
+function entryValue(e){return num(e.quantity)*entryRate(e)}
+function signedValue(e){return (e.type==='spent'?-1:1)*entryValue(e)}
+function ageDays(date){if(!date)return 0;return Math.floor((Date.now()-new Date(date+'T00:00:00').getTime())/86400000)}
+function eligible(e){return e.type!=='spent' && e.zakatEligible!==false && ageDays(e.date)>=num(data.settings.zakatDays)}
+function zakat(e){return eligible(e)?entryValue(e)*num(data.settings.zakatRate)/100:0}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function renderAll(){persist();renderBrand();renderProfiles();renderDashboard();renderAnalysis();renderSettings()}
+function renderBrand(){document.documentElement.style.setProperty('--accent',data.settings.color);$('brandName').textContent=data.settings.name;$('projectLabel').textContent=data.settings.project||'Personal Finance';$('topTitle').textContent=data.settings.name;$('topSub').textContent=(data.settings.project||'Personal Savings')+(data.settings.number?' • '+data.settings.number:'')+' • Live values using current rates';let l=$('logoBox');l.innerHTML=data.settings.logo?'<img src="'+data.settings.logo+'">':'S'}
+function renderProfiles(){let p=$('profileSelect');p.innerHTML=data.profiles.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');p.value=currentProfileId;p.onchange=()=>{currentProfileId=p.value;renderAll()}}
+function addPerson(){let n=prompt('Person / sheet name:');if(!n)return;let p={id:uid(),name:n,entries:[]};data.profiles.push(p);currentProfileId=p.id;renderAll();toast('New person added')}
+function assetOptions(selected){return data.assets.map(a=>'<option value="'+a.id+'" '+(a.id===selected?'selected':'')+'>'+esc(a.name)+' ('+esc(a.symbol)+')</option>').join('')}
+
+function renderDashboard(){
+let entries=profile().entries,total=entries.reduce((s,e)=>s+signedValue(e),0),z=entries.reduce((s,e)=>s+zakat(e),0);
+$('kpiTotal').textContent=fmt(total);$('kpiAssets').textContent=new Set(entries.map(e=>e.assetId)).size;$('kpiZakat').textContent=fmt(z);
+let recent=[...entries].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8);
+$('recentRows').innerHTML=recent.length?recent.map(e=>{let a=asset(e.assetId);let unit=e.unit||a?.unit||'';return '<tr><td>'+esc(e.description)+'</td><td>'+esc(e.date)+'</td><td><b>'+esc(a?.symbol||'—')+'</b></td><td>'+num(e.quantity).toLocaleString()+'</td><td>'+esc(unit)+'</td><td>'+fmt(entryRate(e))+'</td><td class="right"><b>'+fmt(entryValue(e))+'</b></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">No savings added yet.</td></tr>';
+let by={};entries.forEach(e=>{let a=asset(e.assetId);let k=a?.symbol||'Other';by[k]=(by[k]||0)+signedValue(e)});
+let colors=['#2563eb','#0f766e','#9333ea','#ea580c','#db2777','#0891b2','#65a30d','#ca8a04'];
+let parts=Object.entries(by).filter(x=>x[1]>0);if(!parts.length){$('donut').style.background='#e2e8f0';$('assetLegend').innerHTML='<span class="muted">No data yet</span>'}else{let acc=0,grad=parts.map(([k,v],i)=>{let s=acc/total*360;acc+=v;let e=acc/total*360;return colors[i%colors.length]+' '+s+'deg '+e+'deg'});$('donut').style.background='conic-gradient('+grad.join(',')+')';$('assetLegend').innerHTML=parts.map(([k,v],i)=>'<div><span><i class="dot" style="background:'+colors[i%colors.length]+'"></i>'+esc(k)+'</span><b>'+fmt(v)+'</b></div>').join('')}
+let months={};entries.forEach(e=>{let k=(e.date||'').slice(0,7)||'Unknown';months[k]??={save:0,spent:0};months[k][e.type==='spent'?'spent':'save']+=entryValue(e)});let arr=Object.entries(months).sort().slice(-12),max=Math.max(...arr.flatMap(x=>[x[1].save,x[1].spent]),1);$('monthlyChart').innerHTML=arr.length?arr.map(([m,v])=>'<div class="bar-col" title="'+m+' | Saved: '+fmt(v.save)+' | Spent: '+fmt(v.spent)+'"><div style="display:flex;align-items:flex-end;gap:3px;height:215px"><div class="bar" style="height:'+Math.max(2,v.save/max*210)+'px;background:var(--accent)"></div><div class="bar" style="height:'+Math.max(2,v.spent/max*210)+'px;background:#ea580c"></div></div><span class="bar-label">'+m.slice(2)+'</span></div>').join(''):'<div class="empty" style="width:100%">Add entries to see monthly movement.</div>';let mk=new Date().toISOString().slice(0,7),sm=entries.filter(e=>e.type!=='spent'&&String(e.date).slice(0,7)===mk).reduce((s,e)=>s+entryValue(e),0),sp=entries.filter(e=>e.type==='spent'&&String(e.date).slice(0,7)===mk).reduce((s,e)=>s+entryValue(e),0);$('kpiSavedMonth').textContent=fmt(sm);$('kpiSpentMonth').textContent=fmt(sp);
+}
+function setAnalysisSort(key){
+ if(analysisSort.key===key) analysisSort.dir=analysisSort.dir==='asc'?'desc':'asc';
+ else {analysisSort.key=key;analysisSort.dir=key==='date'?'desc':'asc'}
+ renderAnalysis();
+}
+function renderAnalysis(){
+let entries=[...profile().entries].sort((a,b)=>String(b.date).localeCompare(String(a.date))),total=entries.reduce((s,e)=>s+signedValue(e),0),z=entries.reduce((s,e)=>s+zakat(e),0);
+$('analysisTotal').textContent=fmt(total);$('tableTotal').textContent=fmt(total);$('tableZakat').textContent=fmt(z);
+let dateArrow=$('sortDate'),assetArrow=$('sortAsset');
+if(dateArrow)dateArrow.textContent=analysisSort.key==='date'?(analysisSort.dir==='asc'?'↑':'↓'):'↕';
+if(assetArrow)assetArrow.textContent=analysisSort.key==='asset'?(analysisSort.dir==='asc'?'↑':'↓'):'↕';
+$('entryRows').innerHTML=entries.length?entries.map(e=>{let a=asset(e.assetId);return '<tr><td><b>'+esc(e.description)+'</b>'+(e.notes?'<div class="muted" style="font-size:11px">'+esc(e.notes)+'</div>':'')+'</td><td>'+esc(e.date)+'</td><td><span class="badge '+(e.type==='spent'?'new':'old')+'">'+(e.type==='spent'?'Spent':'Saved')+'</span></td><td>'+esc(a?.symbol||'Unknown')+'</td><td>'+esc(e.unit||a?.unit||'')+'</td><td>'+num(e.quantity).toLocaleString()+'</td><td>'+fmt(entryRate(e))+(e.rate!==''&&e.rate!=null?' <span class="badge">Fixed</span>':'')+'</td><td><b>'+fmt(entryValue(e))+'</b></td><td><span class="badge '+(eligible(e)?'old':'new')+'">'+(eligible(e)?fmt(zakat(e)):'Not due yet')+'</span></td><td class="no-print"><button class="btn small secondary" onclick="editEntry(\''+e.id+'\')">Edit</button> <button class="btn small danger" onclick="deleteEntry(\''+e.id+'\')">Delete</button></td></tr>'}).join(''):'<tr><td colspan="10" class="empty">No entries yet.</td></tr>';
+let by={};entries.forEach(e=>{let k=asset(e.assetId)?.name||'Unknown';by[k]=(by[k]||0)+signedValue(e)});$('assetSummary').innerHTML=Object.keys(by).length?Object.entries(by).map(([k,v])=>'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span>'+esc(k)+'</span><b>'+fmt(v)+'</b></div>').join(''):'<div class="empty">No data</div>';
+let eligibleValue=entries.filter(eligible).reduce((s,e)=>s+entryValue(e),0);$('zakatRateText').textContent=data.settings.zakatRate+'%';$('zakatDaysText').textContent=data.settings.zakatDays+' days';$('zakatBreakdown').innerHTML='<div class="card"><div class="label">Eligible value</div><div class="value">'+fmt(eligibleValue)+'</div><div class="hint">Estimated Zakat: <b>'+fmt(z)+'</b></div></div>';
+}
+function toggleKarat(){let a=asset($('eAsset')?.value);$('karatField').style.display=(a&&a.goldKarat)?'grid':'none'}
+function openEntryModal(){editingId=null;$('entryModalTitle').textContent='Add Saving';$('eDescription').value='';$('eDate').value=new Date().toISOString().slice(0,10);$('eType').value='save';$('eAsset').innerHTML=assetOptions();$('eKarat').value='21';toggleKarat();$('eQty').value='';$('eRate').value='';$('eUnit').value='';$('eZakat').value='true';$('eNotes').value='';$('entryModal').classList.add('show')}
+function closeModal(){$('entryModal').classList.remove('show')}
+function saveEntry(){let desc=$('eDescription').value.trim(),date=$('eDate').value,aid0=$('eAsset').value,q=$('eQty').value;let aid=(asset(aid0)?.goldKarat?data.assets.find(a=>a.goldKarat===$('eKarat').value)?.id:aid0)||aid0;if(!desc||!date||q===''){toast('Description, date and quantity are required');return}let e={id:editingId||uid(),description:desc,date,assetId:aid,quantity:num(q),type:$('eType').value,karat:$('eKarat').value,rate:$('eRate').value===''?'':num($('eRate').value),unit:$('eUnit').value.trim(),zakatEligible:$('eZakat').value==='true',notes:$('eNotes').value.trim()};let arr=profile().entries;if(editingId){let i=arr.findIndex(x=>x.id===editingId);arr[i]=e}else arr.push(e);closeModal();renderAll();toast(editingId?'Saving updated':'Saving added')}
+function editEntry(id){let e=profile().entries.find(x=>x.id===id);if(!e)return;editingId=id;$('entryModalTitle').textContent='Edit Saving';$('eDescription').value=e.description;$('eDate').value=e.date;$('eType').value=e.type||'save';$('eAsset').innerHTML=assetOptions(e.assetId);$('eKarat').value=e.karat||asset(e.assetId)?.goldKarat||'21';toggleKarat();$('eQty').value=e.quantity;$('eRate').value=e.rate;$('eUnit').value=e.unit||'';$('eZakat').value=String(e.zakatEligible!==false);$('eNotes').value=e.notes||'';$('entryModal').classList.add('show')}
+function deleteEntry(id){if(confirm('Delete this saving entry?')){profile().entries=profile().entries.filter(x=>x.id!==id);renderAll();toast('Entry deleted')}}
+function renderComparison(){let snaps=data.snapshots.filter(s=>s.profileId===currentProfileId),current=profile().entries.reduce((s,e)=>s+signedValue(e),0);$('snapshotRows').innerHTML=snaps.length?snaps.map(s=>{let d=current-s.total;return '<tr><td><b>'+esc(s.name)+'</b></td><td>'+new Date(s.date).toLocaleString()+'</td><td>'+esc(profile().name)+'</td><td>'+fmt(s.total)+'</td><td class="'+(d>=0?'kpi-positive':'')+'">'+(d>=0?'+':'')+fmt(d)+'</td><td class="no-print"><button class="btn small danger" onclick="deleteSnapshot(\''+s.id+'\')">Delete</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No snapshots yet.</td></tr>';
+$('compareCards').innerHTML=snaps.slice(-3).reverse().map(s=>'<div class="compare-card"><div class="muted">'+esc(s.name)+'</div><b>'+fmt(s.total)+'</b><div class="muted">'+new Date(s.date).toLocaleDateString()+'</div><div style="margin-top:8px">'+((current-s.total)>=0?'+':'')+fmt(current-s.total)+' vs current</div></div>').join('');
+}
+function saveSnapshot(){let name=prompt('Snapshot name:',new Date().toLocaleDateString());if(!name)return;let total=profile().entries.reduce((s,e)=>s+signedValue(e),0);data.snapshots.push({id:uid(),name,date:new Date().toISOString(),profileId:currentProfileId,total});renderAll();toast('Snapshot saved')}
+function deleteSnapshot(id){if(confirm('Delete snapshot?')){data.snapshots=data.snapshots.filter(s=>s.id!==id);renderAll()}}
+
+function renderSettings(){
+$('setName').value=data.settings.name;$('setProject').value=data.settings.project;$('setNumber').value=data.settings.number;$('setColor').value=data.settings.color;$('setZakatRate').value=data.settings.zakatRate;$('setZakatDays').value=data.settings.zakatDays;
+$('setBase').innerHTML=data.assets.map(a=>'<option value="'+esc(a.symbol)+'">'+esc(a.symbol)+'</option>').join('');$('setBase').value=data.settings.base;
+$('ratesList').innerHTML=data.assets.map(a=>'<div class="rate-row"><input value="'+esc(a.name)+'" onchange="updateAsset(\''+a.id+'\',\'name\',this.value)"><input value="'+esc(a.symbol)+'" onchange="updateAsset(\''+a.id+'\',\'symbol\',this.value)"><input type="number" step="any" value="'+a.rate+'" onchange="updateAsset(\''+a.id+'\',\'rate\',this.value)"><button class="btn small danger" onclick="removeAsset(\''+a.id+'\')">Remove</button></div>').join('');
+}
+function saveSettings(){data.settings.name=$('setName').value.trim()||'Savings Vault';data.settings.project=$('setProject').value.trim();data.settings.number=$('setNumber').value.trim();data.settings.base=$('setBase').value;data.settings.color=$('setColor').value;data.settings.zakatRate=num($('setZakatRate').value);data.settings.zakatDays=num($('setZakatDays').value)||365;renderAll();toast('Settings saved')}
+function updateAsset(id,key,value){let a=asset(id);a[key]=key==='rate'?num(value):value;persist();renderAll()}
+function addAsset(){let n=prompt('Asset name:');if(!n)return;let symbol=prompt('Symbol / short name:',n.slice(0,4).toUpperCase())||n;data.assets.push({id:uid(),name:n,symbol,rate:1,unit:symbol});renderAll()}
+function removeAsset(id){if(data.assets.length<=1){toast('At least one asset is required');return}if(profile().entries.some(e=>e.assetId===id)){toast('Cannot remove an asset used by current entries');return}if(confirm('Remove this asset?')){data.assets=data.assets.filter(a=>a.id!==id);renderAll()}}
+function loadLogo(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{data.settings.logo=r.result;renderAll();toast('Logo updated')};r.readAsDataURL(f)}
+function openPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+
+function download(name,text,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(){let rows=[['Description','Date','Type','Asset','Karat','Quantity','Unit','Rate','Current Value','Zakat Eligible','Zakat Due','Notes']];profile().entries.forEach(e=>{let a=asset(e.assetId);rows.push([e.description,e.date,e.type||'save',a?.symbol,e.karat||a?.goldKarat||'',e.quantity,e.unit||a?.unit,entryRate(e),entryValue(e),e.zakatEligible!==false?'Yes':'No',zakat(e),e.notes])});download((profile().name||'savings').replace(/\W+/g,'_')+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8');toast('CSV exported')}
+function exportExcel(){let rows=profile().entries.map(e=>{let a=asset(e.assetId);return '<tr><td>'+esc(e.description)+'</td><td>'+esc(e.date)+'</td><td>'+esc(a?.symbol)+'</td><td>'+e.quantity+'</td><td>'+esc(e.unit||a?.unit)+'</td><td>'+entryRate(e)+'</td><td>'+entryValue(e)+'</td><td>'+zakat(e)+'</td><td>'+esc(e.notes)+'</td></tr>'}).join('');let x='<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>Description</th><th>Date</th><th>Asset</th><th>Quantity</th><th>Unit</th><th>Rate</th><th>Current Value</th><th>Zakat Due</th><th>Notes</th></tr>'+rows+'</table><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .catch(function (err) { console.warn('Service worker registration failed:', err); });
+  });
+}
+</script>
+</body></html>';download('Savings_'+Date.now()+'.xls',x,'application/vnd.ms-excel');toast('Excel-compatible file exported')}
+function exportBackup(){download('SavingsVault_Backup_'+Date.now()+'.json',JSON.stringify(data,null,2),'application/json');toast('Full backup exported')}
+function importBackup(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.profiles))throw 0;data=d;currentProfileId=data.profiles[0]?.id;renderAll();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
+function parseCSV(text){let out=[],row=[],field='',q=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(c=='"'){if(q&&n=='"'){field+='"';i++}else q=!q}else if(c===','&&!q){row.push(field);field=''}else if((c=='\n'||c=='\r')&&!q){if(c=='\r'&&n=='\n')i++;row.push(field);if(row.some(x=>x!==''))out.push(row);row.length=0;field=''}else field+=c}row.push(field);if(row.some(x=>x!==''))out.push(row);return out}
+function importCSV(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let rows=parseCSV(r.result);if(rows.length<2){toast('No data found');return}let heads=rows[0].map(x=>x.trim().toLowerCase());let idx=n=>heads.indexOf(n);let added=0;for(let row of rows.slice(1)){let get=n=>idx(n)>=0?row[idx(n)]||'':'';let sym=get('asset')||get('currency'),a=data.assets.find(x=>x.symbol.toLowerCase()===sym.toLowerCase()||x.name.toLowerCase()===sym.toLowerCase());if(!a&&sym){a={id:uid(),name:sym,symbol:sym,rate:1,unit:sym};data.assets.push(a)}if(get('description')&&get('quantity')!==''){profile().entries.push({id:uid(),description:get('description'),date:get('date')||new Date().toISOString().slice(0,10),assetId:a?.id||data.assets[0].id,type:['spent','withdrawn','spend'].includes(get('type').toLowerCase())?'spent':'save',karat:get('karat')||a?.goldKarat||'',quantity:num(get('quantity')),rate:get('rate')===''?'':num(get('rate')),unit:get('unit'),zakatEligible:!['no','false','0'].includes(get('zakateligible').toLowerCase()),notes:get('notes')});added++}}renderAll();toast(added+' entries imported')};r.readAsText(f)}
+function downloadTemplate(){download('Savings_Template.csv','Description,Date,Type,Asset,Karat,Quantity,Rate,Unit,Notes,ZakatEligible\nUSD Savings,2025-08-01,save,USD,,1000,50,USD,Example,Yes\nGold Saving,2025-01-01,save,Gold 21K,21,20,5000,gram,Example,Yes\nMonthly Withdrawal,2026-08-10,spent,USD,,100,50,USD,Example,No','text/csv')}
+function exportJPEG(){let page=$('dashboard'),old=page.classList.contains('active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));page.classList.add('active');let html='<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Arial;padding:30px;background:#f4f7fb;color:#172033"><h1>'+esc(data.settings.name)+' — '+esc(profile().name)+'</h1><h2>Current Total: '+esc(fmt(profile().entries.reduce((s,e)=>s+signedValue(e),0)))+'</h2><p>Generated '+new Date().toLocaleString()+'</p><table style="width:100%;border-collapse:collapse" border="1"><tr><th>Description</th><th>Asset</th><th>Quantity</th><th>Current Value</th></tr>'+profile().entries.map(e=>'<tr><td>'+esc(e.description)+'</td><td>'+esc(asset(e.assetId)?.symbol)+'</td><td>'+e.quantity+'</td><td>'+esc(fmt(entryValue(e)))+'</td></tr>').join('')+'</table></div></foreignObject></svg>';let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=1400;c.height=1000;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);c.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Savings_Dashboard.jpg';a.click();toast('JPEG exported')},'image/jpeg',.92)};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(html);if(!old)openPage('analysis')}
+async function changePassword(){
+ const current=$('currentPassword').value;
+ const next=$('settingsNewPassword').value;
+ const confirmNext=$('settingsConfirmPassword').value;
+ if(!current||!next||!confirmNext){toast('Please complete all password fields');return}
+ if(next.length<4){toast('New password must be at least 4 characters');return}
+ if(next!==confirmNext){toast('New passwords do not match');return}
+ if(!data.settings.passwordHash || await passwordHash(current)!==data.settings.passwordHash){
+   toast('Current password is incorrect');return;
+ }
+ data.settings.passwordHash=await passwordHash(next);
+ persist();
+ $('currentPassword').value='';
+ $('settingsNewPassword').value='';
+ $('settingsConfirmPassword').value='';
+ toast('Password changed successfully');
+}
+
+function resetAll(){if(confirm('This permanently clears all local Savings Vault data on this browser. Continue?')){localStorage.removeItem(KEY);data=clone(defaultData);currentProfileId='p1';renderAll();toast('Local data reset')}}
+
+async function passwordHash(password){
+  const text=String(password||'');
+  if(window.crypto && crypto.subtle && window.TextEncoder){
+    const bytes=new TextEncoder().encode(text);
+    const hash=await crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  // Compatibility fallback for environments where Web Crypto is unavailable.
+  // This keeps the lock functional, though HTTPS/Web Crypto is preferred.
+  let h1=0x811c9dc5,h2=0x01000193;
+  for(let i=0;i<text.length;i++){
+    const c=text.charCodeAt(i);
+    h1=Math.imul(h1^c,0x01000193)>>>0;
+    h2=Math.imul(h2^(c+i),0x85ebca6b)>>>0;
+  }
+  return 'fallback-'+h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+}
+async function initPasswordLock(){
+  const configured=!!data.settings.passwordHash;
+  $('lockScreen').style.display='flex';
+  if(configured){
+    $('lockTitle').textContent='Savings Dashboard Locked';
+    $('lockText').textContent='Enter your password to access your savings.';
+    $('passwordSetupFields').style.display='none';
+    $('unlockPassword').style.display='block';
+    setTimeout(()=>$('unlockPassword').focus(),100);
+  }else{
+    $('lockTitle').textContent='Protect Your Savings';
+    $('lockText').textContent='Create a password before accessing your savings dashboard.';
+    $('passwordSetupFields').style.display='block';
+    $('unlockPassword').style.display='none';
+    setTimeout(()=>$('newPassword').focus(),100);
+  }
+}
+async function handlePassword(){
+  const err=$('lockError');err.textContent='';
+  try{
+    if(!data.settings.passwordHash){
+      const p=$('newPassword').value,c=$('confirmPassword').value;
+      if(p.length<4){err.textContent='Password must be at least 4 characters.';return}
+      if(p!==c){err.textContent='Passwords do not match.';return}
+      data.settings.passwordHash=await passwordHash(p);
+      persist();
+      $('newPassword').value='';$('confirmPassword').value='';
+      $('lockScreen').style.display='none';
+      toast('Password created. Your dashboard is unlocked.');
+    }else{
+      const entered=$('unlockPassword').value;
+      if(!entered){err.textContent='Please enter your password.';return}
+      const enteredHash=await passwordHash(entered);
+      if(enteredHash===data.settings.passwordHash){
+        $('unlockPassword').value='';
+        $('lockScreen').style.display='none';
+        toast('Dashboard unlocked');
+      }else{
+        err.textContent='Incorrect password. Check it carefully or use the reset option if you cannot recover access.';
+        $('unlockPassword').value='';
+        $('unlockPassword').focus();
+      }
+    }
+  }catch(e){
+    console.error(e);
+    err.textContent='Password system error. Please use the reset option to start fresh.';
+  }
+}
+function resetLockedApp(){
+  const ok=confirm('This will permanently clear the local Savings Vault data and password on this device. This cannot be undone unless you have a backup. Continue?');
+  if(!ok)return;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  location.reload();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter' && $('lockScreen') && $('lockScreen').style.display!=='none') handlePassword();
+});
+
+renderAll();
+initPasswordLock();
+</script>
+</body></html>
